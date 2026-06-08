@@ -1,0 +1,39 @@
+# Docker Compose for Pharmacovigilance AI Copilot (FAISS CPU Only)
+name: pv-copilot
+
+services:
+  api:
+    container_name: pv-api
+    build: .
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    environment:
+      VECTOR_BACKEND: faiss
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    ports:
+      - "8000:8000"
+
+  streamlit:
+    container_name: pv-streamlit
+    build: .
+    command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      VECTOR_BACKEND: faiss
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    ports:
+      - "8501:8501"
+
+  frontend:
+    container_name: pv-frontend
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
